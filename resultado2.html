@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Telão - Sorteador Dia das Mães</title>
+    <style>
+        :root { --primary: #cf2f84; --pink: #e8a0b5; --accent: #ffb7ce; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fdfdfd;
+            background-image: radial-gradient(#e851cc 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            color: #5a5a5a;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            color: var(--pink);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px rgba(234,9,167,0.1);
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        .ultimo-card {
+            background: white;
+            border: 10px solid var(--accent);
+            border-radius: 50px;
+            padding: 40px 50px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            margin: 0 auto;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .subtitulo {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            color: #aaa;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        #bigNumber {
+            font-size: clamp(6rem, 20vw, 12rem);
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        #bigName {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            color: var(--pink);
+            margin-top: 6px;
+            min-height: 60px;
+        }
+
+        .historico {
+            background: rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 30px;
+            border: 2px dashed var(--accent);
+            flex: 1;
+        }
+
+        .hist-titulo {
+            font-size: 1.6rem;
+            color: var(--pink);
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .item {
+            background: #ed93cc;
+            color: white;
+            padding: 14px 18px;
+            border-radius: 15px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(237,147,204,0.3);
+            animation: pop 0.4s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .item-num {
+            font-size: 2rem;
+            line-height: 1;
+            font-family: 'Arial Black', sans-serif;
+        }
+        .item-nome { font-size: 1rem; opacity: 0.95; }
+
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.93); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .vazio {
+            text-align: center;
+            color: #ddd;
+            font-size: 1.2rem;
+            padding: 30px;
+            grid-column: 1/-1;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <h1>🌸 SORTEADOR DIA DAS MÃES 🌸</h1>
+
+    <div class="ultimo-card">
+        <p class="subtitulo">Último Sorteado</p>
+        <div id="bigNumber">--</div>
+        <div id="bigName">---</div>
+    </div>
+
+    <div class="historico">
+        <div class="hist-titulo">Resultados do Sorteio</div>
+        <div id="grid"><div class="vazio">Aguardando sorteio...</div></div>
+    </div>
+
+    <script>
+        function atualizar() {
+            var num  = localStorage.getItem('sorteio_ultimo_num');
+            var nome = localStorage.getItem('sorteio_ultimo_nome');
+            var raw  = localStorage.getItem('sorteio_lista');
+            var lista = raw ? JSON.parse(raw) : [];
+
+            if (num) {
+                document.getElementById('bigNumber').innerText = num;
+                document.getElementById('bigName').innerText   = nome || '';
+            }
+
+            var grid = document.getElementById('grid');
+            if (lista.length === 0) {
+                grid.innerHTML = '<div class="vazio">Aguardando sorteio...</div>';
+            } else {
+                grid.innerHTML = lista.map(function(s) {
+                    return '<div class="item"><span class="item-num">#' + s.numero + '</span><span class="item-nome">' + s.nome + '</span></div>';
+                }).join('');
+            }
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key && e.key.indexOf('sorteio_') === 0) atualizar();
+        });
+
+        atualizar();
+        setInterval(atualizar, 1000);
+    </script>
+</body>
+</html>

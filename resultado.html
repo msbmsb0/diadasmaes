@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Telão - Bingo Dia das Mães</title>
+    <style>
+        :root {
+            --primary: #cf2f84;
+            --header-pink: #e8a0b5;
+            --card-bg: #fff5f8;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #fdfdfd; 
+            margin: 0; 
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 94vh;
+            color: #5a5a5a;
+            background-image: radial-gradient(#e851cc 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .header {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--header-pink);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px rgba(234, 9, 167, 0.1);
+            margin-bottom: 20px;
+        }
+
+        /* Destaque da Última Palavra */
+        .last-word-container {
+            background: white;
+            border: 10px solid #ffb7ce;
+            border-radius: 50px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 0 auto 30px auto;
+            width: 85%;
+        }
+
+        .label {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            color: #aaa;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        #bigWord {
+            font-size: 8rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        /* Grade do Histórico */
+        .history-section {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 30px;
+            border: 2px dashed #ffb7ce;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 1.8rem;
+            color: var(--header-pink);
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #historyGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .word-item {
+            background: #ed93cc;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(237, 147, 204, 0.3);
+            animation: appear 0.5s ease-out;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilização da barra de rolagem */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #ffb7ce; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">🌸 BINGO DIA DAS MÃES 🌸</div>
+
+    <div class="last-word-container">
+        <p class="label">Última Palavra Sorteada</p>
+        <h1 id="bigWord">---</h1>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">Palavras já chamadas:</div>
+        <div id="historyGrid">
+            </div>
+    </div>
+
+    <script>
+        function atualizarPainel() {
+            const ultima = localStorage.getItem('bingo_ultima');
+            const listaRaw = localStorage.getItem('bingo_lista');
+            const lista = listaRaw ? JSON.parse(listaRaw) : [];
+
+            // Atualiza a palavra gigante
+            const displayWord = document.getElementById('bigWord');
+            if (ultima && displayWord.innerText !== ultima) {
+                displayWord.innerText = ultima;
+            }
+
+            // Atualiza a grade
+            const grid = document.getElementById('historyGrid');
+            grid.innerHTML = lista.map(p => `<div class="word-item">${p}</div>`).join('');
+        }
+
+        // Fica "ouvindo" a aba do sorteador
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'bingo_ultima' || e.key === 'bingo_lista') {
+                atualizarPainel();
+            }
+        });
+
+        // Carregar dados se a página for atualizada
+        atualizarPainel();
+    </script>
+</body>
+</html>

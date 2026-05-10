@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteador - Dia das Mães</title>
+    <style>
+        :root { --primary: #cf2f84; --accent: #ffb7ce; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #fdfdfd;
+            background-image: radial-gradient(#e851cc 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            color: #e8a0b5;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            text-shadow: 3px 3px 0px rgba(234,9,167,0.2);
+            font-family: 'Arial Black', sans-serif;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 660px) { .container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            border: 3px solid #fdf2f7;
+        }
+
+        .card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #bbb;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            border: 2px solid #ffb7ce;
+            border-radius: 15px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--primary);
+            resize: vertical;
+            outline: none;
+        }
+        textarea:focus { border-color: var(--primary); }
+        textarea::placeholder { color: #ddb7cc; }
+
+        .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+
+        input[type="number"] {
+            width: 90px;
+            border: 2px solid #ffb7ce;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            outline: none;
+            text-align: center;
+            font-family: inherit;
+        }
+        input[type="number"]:focus { border-color: var(--primary); }
+
+        .hint { font-size: 0.85rem; color: #bbb; }
+
+        .btn {
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-pink {
+            background: var(--accent);
+            color: white;
+            padding: 17px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            box-shadow: 0 6px 0 #e8a0b5;
+            margin-top: 14px;
+            letter-spacing: 1px;
+        }
+        .btn-pink:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-pink:active { transform: translateY(3px); box-shadow: 0 2px 0 #e8a0b5; }
+        .btn-pink:disabled { background: #d1d5db; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        .btn-dark {
+            background: #331b2d;
+            color: white;
+            padding: 12px;
+            font-size: 0.95rem;
+            border-radius: 30px;
+            box-shadow: 0 4px 0 #af44a1;
+            margin-top: 10px;
+        }
+        .btn-dark:hover { transform: scale(1.02); }
+
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+            padding: 14px;
+            font-size: 1.05rem;
+            border-radius: 40px;
+            box-shadow: 0 5px 0 #9b1f61;
+            margin-top: 12px;
+            letter-spacing: 1px;
+        }
+        .btn-confirm:hover { transform: scale(1.02); }
+        .btn-confirm:active { transform: translateY(3px); box-shadow: 0 2px 0 #9b1f61; }
+        .btn-confirm:disabled { background: #d1d5db; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        .reset { background: none; border: none; font-family: inherit; cursor: pointer; color: #ccc; font-size: 0.85rem; text-decoration: underline; margin-top: 14px; }
+        .reset:hover { color: var(--primary); }
+
+        /* Result side */
+        .result-side { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+        .counter {
+            background: var(--primary);
+            color: white;
+            padding: 7px 22px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 14px;
+        }
+
+        #bigNumber {
+            font-size: 7rem;
+            font-weight: 900;
+            line-height: 1;
+            font-family: 'Arial Black', sans-serif;
+            color: var(--primary);
+        }
+
+        #nomeAtribuido {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #e8a0b5;
+            min-height: 42px;
+            margin: 6px 0 18px;
+        }
+
+        .atribuir-box {
+            width: 100%;
+            background: #fff5fb;
+            border: 2px dashed #ffb7ce;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: left;
+            display: none;
+        }
+
+        .atribuir-box .card-label { margin-bottom: 10px; }
+
+        .nomes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .nome-btn {
+            background: #fde9f3;
+            color: var(--primary);
+            border: 2px solid #ffb7ce;
+            border-radius: 20px;
+            padding: 7px 15px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .nome-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+        .nome-btn.sel { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .inicial { font-size: 1.2rem; color: #ddd; font-weight: bold; padding: 50px 0; }
+
+        .mini-hist {
+            width: 100%;
+            max-height: 110px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .tag {
+            background: #fde9f3;
+            color: var(--primary);
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #ffb7ce; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<h1>🌸 SORTEADOR DIA DAS MÃES 🌸</h1>
+
+<div class="container">
+
+    <!-- Configuração -->
+    <div class="card" style="display:flex;flex-direction:column;gap:4px;">
+        <span class="card-label">Lista de nomes (um por linha)</span>
+        <textarea id="nomesTxt" placeholder="Maria&#10;Ana&#10;Joana&#10;Fernanda&#10;..."></textarea>
+
+        <div class="row">
+            <span class="card-label" style="margin:0;">Qtd. de números</span>
+            <input type="number" id="qtdNumeros" value="10" min="1" max="9999" />
+            <span class="hint">(de 1 até esse valor)</span>
+        </div>
+
+        <button class="btn btn-pink" id="btnIniciar">✨ INICIAR SORTEIO</button>
+        <button class="btn btn-dark" id="btnTelao">📺 Ver Telão de Resultados</button>
+        <button class="reset" id="btnReset">Zerar Sorteio</button>
+    </div>
+
+    <!-- Sorteio -->
+    <div class="card result-side">
+
+        <div class="inicial" id="inicial">Configure ao lado<br>e clique em Iniciar!</div>
+
+        <div id="ativo" style="display:none; width:100%; display:none;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+
+                <div class="counter" id="counter">0 sorteados</div>
+                <div id="bigNumber">--</div>
+                <div id="nomeAtribuido"></div>
+
+                <!-- Painel de escolha de nome -->
+                <div class="atribuir-box" id="atribuirBox">
+                    <span class="card-label">Escolha o nome para o número <span id="numLabel" style="color:var(--primary)"></span></span>
+                    <div class="nomes-grid" id="nomesGrid"></div>
+                    <button class="btn btn-confirm" id="btnConfirmar">✔ CONFIRMAR</button>
+                </div>
+
+                <button class="btn btn-pink" id="btnSortear">🎉 SORTEAR NÚMERO</button>
+                <div class="mini-hist" id="miniHist"></div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    var nomes = [];
+    var nomesDisp = [];
+    var numsDisp = [];
+    var sorteados = [];
+    var total = 0;
+    var numAtual = null;
+    var nomeSel = null;
+
+    document.getElementById('btnIniciar').addEventListener('click', iniciar);
+    document.getElementById('btnTelao').addEventListener('click', function() { window.open('resultado2.html', '_blank'); });
+    document.getElementById('btnReset').addEventListener('click', reiniciar);
+    document.getElementById('btnSortear').addEventListener('click', sortear);
+    document.getElementById('btnConfirmar').addEventListener('click', confirmar);
+
+    function iniciar() {
+        var txt = document.getElementById('nomesTxt').value.trim();
+        var qtd = parseInt(document.getElementById('qtdNumeros').value);
+
+        if (!txt) { alert('Adicione pelo menos um nome!'); return; }
+        if (!qtd || qtd < 1) { alert('Informe a quantidade de números!'); return; }
+
+        nomes = txt.split('\n').map(function(n){ return n.trim(); }).filter(function(n){ return n.length > 0; });
+        if (nomes.length === 0) { alert('Nenhum nome válido!'); return; }
+
+        nomesDisp = nomes.slice();
+        total = qtd;
+        numsDisp = [];
+        for (var i = 1; i <= qtd; i++) numsDisp.push(i);
+        sorteados = [];
+        numAtual = null;
+        nomeSel = null;
+
+        salvar();
+
+        document.getElementById('inicial').style.display = 'none';
+        document.getElementById('ativo').style.display = 'block';
+        document.getElementById('atribuirBox').style.display = 'none';
+        document.getElementById('bigNumber').innerText = '--';
+        document.getElementById('nomeAtribuido').innerText = '';
+        document.getElementById('btnSortear').disabled = false;
+        document.getElementById('btnSortear').innerText = '🎉 SORTEAR NÚMERO';
+        document.getElementById('btnConfirmar').disabled = true;
+        atualizarCounter();
+        renderHist();
+    }
+
+    function sortear() {
+        if (numsDisp.length === 0) return;
+        if (numAtual !== null) {
+            alert('Confirme o nome do número atual antes de sortear outro!');
+            return;
+        }
+
+        var idx = Math.floor(Math.random() * numsDisp.length);
+        numAtual = numsDisp.splice(idx, 1)[0];
+        nomeSel = null;
+
+        document.getElementById('bigNumber').innerText = numAtual;
+        document.getElementById('nomeAtribuido').innerText = '';
+        document.getElementById('numLabel').innerText = '#' + numAtual;
+        document.getElementById('btnConfirmar').disabled = true;
+
+        renderNomes();
+        document.getElementById('atribuirBox').style.display = 'block';
+
+        localStorage.setItem('sorteio_ultimo_num', numAtual);
+        localStorage.setItem('sorteio_ultimo_nome', '');
+
+        atualizarCounter();
+    }
+
+    function renderNomes() {
+        var grid = document.getElementById('nomesGrid');
+        if (nomesDisp.length === 0) {
+            grid.innerHTML = '<span style="color:#bbb;font-size:.9rem;">Nenhum nome disponível</span>';
+            return;
+        }
+        grid.innerHTML = '';
+        nomesDisp.forEach(function(n) {
+            var b = document.createElement('button');
+            b.className = 'nome-btn';
+            b.innerText = n;
+            b.addEventListener('click', function() {
+                document.querySelectorAll('.nome-btn').forEach(function(x){ x.classList.remove('sel'); });
+                b.classList.add('sel');
+                nomeSel = n;
+                document.getElementById('btnConfirmar').disabled = false;
+            });
+            grid.appendChild(b);
+        });
+    }
+
+    function confirmar() {
+        if (!nomeSel || numAtual === null) return;
+
+        sorteados.unshift({ numero: numAtual, nome: nomeSel });
+
+        var idx = nomesDisp.indexOf(nomeSel);
+        if (idx !== -1) nomesDisp.splice(idx, 1);
+
+        document.getElementById('nomeAtribuido').innerText = nomeSel;
+        document.getElementById('atribuirBox').style.display = 'none';
+
+        salvar();
+        renderHist();
+        atualizarCounter();
+
+        numAtual = null;
+        nomeSel = null;
+
+        if (numsDisp.length === 0) {
+            document.getElementById('btnSortear').disabled = true;
+            document.getElementById('btnSortear').innerText = '✅ TODOS SORTEADOS!';
+        }
+    }
+
+    function atualizarCounter() {
+        document.getElementById('counter').innerText = sorteados.length + ' de ' + total + ' sorteados';
+    }
+
+    function renderHist() {
+        document.getElementById('miniHist').innerHTML = sorteados.map(function(s){
+            return '<span class="tag">#' + s.numero + ' ' + s.nome + '</span>';
+        }).join('');
+    }
+
+    function salvar() {
+        localStorage.setItem('sorteio_total', total);
+        localStorage.setItem('sorteio_lista', JSON.stringify(sorteados));
+        if (sorteados.length > 0) {
+            localStorage.setItem('sorteio_ultimo_num', sorteados[0].numero);
+            localStorage.setItem('sorteio_ultimo_nome', sorteados[0].nome);
+        }
+    }
+
+    function reiniciar() {
+        if (confirm('Deseja zerar o sorteio?')) {
+            ['sorteio_total','sorteio_lista','sorteio_ultimo_num','sorteio_ultimo_nome'].forEach(function(k){
+                localStorage.removeItem(k);
+            });
+            location.reload();
+        }
+    }
+</script>
+</body>
+</html>
